@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-accent="aurora">
+<head>
+<meta charset="utf-8">
+<title>StudyFlow</title>
+<meta name="claude:search" content="StudyFlow is a homework and school task tracker with a dark liquid-glass look. It has a dashboard with an animated completion ring, task list with search, filters and sorting, month and week calendar, completed history with grades per subject and a passing grade check, subjects manager, priorities, steps, repeating tasks, light and dark themes, and JSON export and import. Similar to a student planner.">
+<meta name="theme-color" content="#070b1f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="StudyFlow is a homework planner with a built-in AI study assistant, study planner and grade advisor.">
+<meta property="og:title" content="StudyFlow - AI homework planner">
+<meta property="og:description" content="Track homework, plan your week and study with a personal AI tutor.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="StudyFlow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script async src="https://js.puter.com/v2/" onerror="window.__puterFail=1"></script>
+<style>
+:root{--bg1:#070b1f;--bg2:#0e1538;--ink:#f3f5ff;--mute:rgba(226,232,255,.66);--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.15);--shine:rgba(255,255,255,.2);--sh:0 10px 40px rgba(2,5,25,.45);--a1:#7c5cff;--a2:#3b82ff;--a3:#22d3ee;--bad:#ff7a96;--ok:#38e8a6;--warn:#ffcf5c;--field:rgba(255,255,255,.07);--sat:78%;--lig:68%;--navbg:rgba(14,21,56,.78);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9b3dd' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg1:#f7f5ff;--bg2:#e6eeff;--ink:#1b1f3b;--mute:#5a6088;--glass:rgba(255,255,255,.64);--glass2:rgba(255,255,255,.9);--bd:rgba(110,100,200,.22);--shine:rgba(255,255,255,.95);--sh:0 10px 34px rgba(90,80,170,.16);--bad:#d3315c;--ok:#0f7d57;--warn:#9a6200;--field:rgba(255,255,255,.8);--sat:62%;--lig:40%;--navbg:rgba(255,255,255,.82);--chev:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6088' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");color-scheme:light}
+:root[data-accent="ocean"]{--a1:#2f7bff;--a2:#06b6d4;--a3:#2dd4bf}
+:root[data-accent="orchid"]{--a1:#b45cff;--a2:#7c5cff;--a3:#f472d0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100dvh;color:var(--ink);font:500 15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background-color:var(--bg1);background-image:linear-gradient(160deg,var(--bg1),var(--bg2) 60%,var(--bg1));background-attachment:fixed;overflow-x:hidden}
+body.lock{overflow:hidden}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font-size:1.7rem;font-weight:700}h3{font-size:1.05rem;font-weight:600}
+button{font:inherit;color:inherit;cursor:pointer}
+.blobs{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+.blobs i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(80px);opacity:.36;animation:drift 26s ease-in-out infinite alternate}
+.blobs i:nth-child(1){background:var(--a1);top:-22vmax;left:-16vmax}
+.blobs i:nth-child(2){background:var(--a2);bottom:-26vmax;right:-20vmax;animation-delay:-9s}
+.blobs i:nth-child(3){background:var(--a3);width:30vmax;height:30vmax;top:38%;left:46%;opacity:.18;animation-delay:-16s}
+:root[data-theme="light"] .blobs i{opacity:.2}
+@keyframes drift{to{transform:translate(7vmax,5vmax) scale(1.14)}}
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:12px 14px 128px}
+.glass{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);border:1px solid var(--bd);border-radius:24px;box-shadow:var(--sh),inset 0 1px 0 var(--shine)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(130deg,rgba(255,255,255,.15),rgba(255,255,255,0) 38%);pointer-events:none}
+.glass>*{position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.logo{display:flex;align-items:center;gap:10px;font:700 1.25rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.lg{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--a1),var(--a3));box-shadow:0 4px 18px rgba(80,120,255,.5)}
+.top .r{display:flex;gap:8px}
+.ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--bd);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);padding:0;transition:transform .15s,background .25s}
+.ib:hover{background:var(--glass2)}.ib:active{transform:scale(.92)}
+.ib.sm{width:40px;height:40px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.view.on{animation:viewIn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes viewIn{from{opacity:0;transform:translateY(16px) scale(.99)}}
+.sh{margin:22px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+.sh small{color:var(--mute)}
+.mute,small{color:var(--mute)}
+.hero{padding:22px;display:grid;gap:20px;overflow:hidden}
+.hero::after{content:"";position:absolute;top:-60%;left:-40%;width:40%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transform:rotate(18deg);animation:sheen 9s ease-in-out infinite;pointer-events:none}
+@keyframes sheen{0%,60%{left:-50%}100%{left:130%}}
+.dt{margin:0;color:var(--mute);font-weight:600}.gr{margin:2px 0 0;font-size:1.15rem;font-weight:600}
+.head{font-size:clamp(2.3rem,10vw,3.8rem);font-weight:700;line-height:1.02;letter-spacing:-.035em;margin:6px 0 0;background:linear-gradient(100deg,var(--ink) 30%,var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.prog{display:flex;align-items:center;gap:18px}
+.ringw{position:relative;width:112px;height:112px;flex:none}
+.ringw svg{width:100%;height:100%}
+.rt{fill:none;stroke:var(--glass2);stroke-width:9}
+.rp{fill:none;stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1.3s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px rgba(34,211,238,.5))}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.rc b{font:700 1.7rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}.rc small{font-size:.7rem}
+.pt{flex:1;min-width:0}.pt p{margin:0 0 10px;font-weight:600}
+.track{height:10px;border-radius:99px;background:var(--glass2);overflow:hidden}
+.track i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.stat{padding:16px;display:grid;gap:6px;transition:transform .3s}
+.stat:hover{transform:translateY(-3px)}
+.stat .ico{width:38px;height:38px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(124,92,255,.35),rgba(34,211,238,.25))}
+.stat.l .ico{background:rgba(255,122,150,.25);color:var(--bad)}.stat.d .ico{background:rgba(56,232,166,.22);color:var(--ok)}
+.stat b{font:700 2rem/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.pc{padding:18px}.pr{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:12px}
+.pr b{display:block;font:700 1.5rem/1.1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.list{padding:6px 14px}
+.up{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd)}
+.up:first-child{border-top:0}
+.up .ut{flex:1;min-width:0;background:none;border:0;text-align:left;padding:0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.up .ut span{font-weight:700;overflow-wrap:anywhere}.up .ut small{font-size:.8rem}
+.up.late small{color:var(--bad);font-weight:600}.up.dn .ut span{text-decoration:line-through;opacity:.6}
+.dot{width:11px;height:11px;border-radius:50%;background:var(--sc,var(--mute));flex:none;box-shadow:0 0 10px var(--sc,transparent)}
+.none{color:var(--mute);padding:14px 0;margin:0}
+.btn{border:1px solid var(--bd);background:var(--glass2);color:var(--ink);border-radius:999px;padding:0 20px;min-height:48px;font-weight:700;transition:transform .15s,background .25s,box-shadow .25s}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:linear-gradient(120deg,var(--a1),var(--a2));border-color:transparent;color:#fff;box-shadow:0 8px 26px rgba(80,90,255,.4)}
+.btn.pri:hover{box-shadow:0 10px 32px rgba(80,120,255,.6)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:.85rem}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:10px;padding:0 16px;margin:14px 0 10px}
+.search input{border:0;background:none;min-height:50px;flex:1;min-width:0;padding:0}
+.seg{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--glass);border:1px solid var(--bd);margin-bottom:10px}
+.seg button{flex:1;border:0;background:none;min-height:42px;border-radius:999px;font-weight:700;font-size:.88rem;color:var(--mute);transition:background .3s,color .3s,transform .15s}
+.seg button:active{transform:scale(.95)}
+.seg button[aria-pressed="true"]{background:linear-gradient(120deg,var(--a1),var(--a2));color:#fff;box-shadow:0 4px 16px rgba(80,90,255,.4)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;margin:0 -14px;padding-left:14px;padding-right:14px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--bd);background:var(--glass);border-radius:999px;min-height:42px;padding:0 16px;font-weight:600;font-size:.88rem;transition:background .25s,transform .15s}
+.chip:active{transform:scale(.95)}
+.chip[style]{border-left:6px solid var(--sc)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg1);border-color:var(--ink)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+input,select,textarea{font:500 1rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--bd);border-radius:16px;padding:0 14px;min-height:48px;width:100%;min-width:0;outline:0;transition:border-color .25s,box-shadow .25s,background .25s}
+input[type=search]{border:0;background:none;box-shadow:none}
+textarea{padding:12px 14px;min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--a3);box-shadow:0 0 0 4px rgba(34,211,238,.18);background:var(--glass2)}
+.search:focus-within{border-color:var(--a3);box-shadow:0 0 0 4px rgba(34,211,238,.18)}
+button:focus-visible{outline:3px solid var(--a3);outline-offset:2px}
+select{appearance:none;-webkit-appearance:none;background-image:var(--chev);background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select option{color:#14172e;background:#fff}
+.fld{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:.8rem;color:var(--mute);min-width:0}
+.err{color:var(--bad);font-weight:600;font-size:.8rem;margin:0}
+.task{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:16px;margin-bottom:12px;border-left:5px solid var(--sc,var(--bd));transition:transform .3s,box-shadow .3s}
+.task:hover{transform:translateY(-2px)}
+.task.in,.dc.in,.sg.in{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*50ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.98)}}
+.task.late{border-color:rgba(255,122,150,.55);border-left-color:var(--bad)}
+.task.dn h3{text-decoration:line-through;opacity:.6}
+.task h3{overflow-wrap:anywhere;margin-top:2px}
+.chk{width:30px;height:30px;border-radius:50%;border:2px solid var(--bd);background:var(--glass);padding:0;display:grid;place-items:center;flex:none;transition:background .35s,border-color .35s,transform .15s,box-shadow .35s;margin:0}
+.chk.sm{width:28px;height:28px}
+.chk:active{transform:scale(.85)}
+.chk svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.chk path{stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .4s .1s}
+.chk[aria-pressed="true"]{background:linear-gradient(135deg,var(--ok),var(--a3));border-color:transparent;box-shadow:0 0 16px rgba(56,232,166,.5)}
+.chk[aria-pressed="true"] path{stroke-dashoffset:0}
+.meta{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;font-size:.85rem;color:var(--mute);margin-top:4px}
+.sj{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--ink)}.sj .dot{width:9px;height:9px;box-shadow:none}
+.due.late{color:var(--bad);font-weight:700}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:.74rem;font-weight:700;padding:3px 10px;border-radius:99px;border:1px solid var(--bd);background:var(--glass);white-space:nowrap}
+.tag.p-Low{color:var(--ok)}.tag.p-Medium{color:var(--warn)}.tag.p-High{color:var(--bad)}
+.tag.st-late{color:var(--bad);border-color:var(--bad);background:rgba(255,122,150,.12)}
+.tag.st-soon{color:var(--warn);border-color:var(--warn);background:rgba(255,207,92,.12)}
+.tag.st-done{color:var(--ok);border-color:var(--ok);background:rgba(56,232,166,.12)}
+.sp{height:7px;border-radius:99px;background:var(--glass2);overflow:hidden;margin-top:10px}
+.sp i{display:block;height:100%;background:linear-gradient(90deg,var(--a1),var(--a3));border-radius:99px;transform-origin:left;transition:width .5s}
+.task.in .sp i{animation:grow 1s .3s both}
+@keyframes grow{from{transform:scaleX(0)}}
+.steps{list-style:none;margin:6px 0 0;padding:0}
+.steps li{display:flex;gap:10px;align-items:center;min-height:36px;font-size:.9rem}
+.steps li.d span{text-decoration:line-through;opacity:.6}
+.steps input{width:22px;height:22px;min-height:0;accent-color:var(--a2);padding:0;flex:none}
+.notes{font-size:.9rem;color:var(--mute);margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ta{display:flex;flex-direction:column;gap:6px}
+.empty{text-align:center;padding:34px 20px}
+.empty .eb{width:76px;height:76px;margin:0 auto 14px;border-radius:26px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(124,92,255,.4),rgba(34,211,238,.3));animation:bob 4s ease-in-out infinite}
+.empty .eb svg{width:34px;height:34px}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.empty p{color:var(--mute);margin:6px 0 16px}
+.calh{display:flex;align-items:center;gap:8px;margin:12px 0 10px}.calh h3{flex:1;text-align:center;font-size:1.1rem}
+.cal{padding:12px}
+.dow,.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow span{text-align:center;font-size:.72rem;font-weight:700;color:var(--mute);padding-bottom:6px}
+.cd{aspect-ratio:1/1.05;border:1px solid transparent;border-radius:16px;background:var(--glass);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:6px 2px;min-width:0;font-weight:700;transition:background .25s,transform .15s}
+.cd:active{transform:scale(.93)}.cd.out{opacity:.4}
+.cd.today{border-color:var(--a3);box-shadow:0 0 14px rgba(34,211,238,.35)}
+.cd.sel{background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff}
+.dots{display:flex;gap:3px;height:9px;align-items:center}.dots i{width:7px;height:7px;border-radius:50%;background:var(--sc,var(--mute))}.dots i.r{background:var(--bad)}.dots em{font-size:.6rem;font-style:normal}
+.week{display:grid;grid-template-columns:1fr;gap:10px}
+.dc{padding:12px 16px}.dc.today{border-color:var(--a3);box-shadow:var(--sh),0 0 18px rgba(34,211,238,.25)}
+.dc h3{font-size:.95rem;margin-bottom:2px}
+.sg{padding:16px;margin-top:10px;border-left:5px solid var(--sc,var(--bd))}
+.gs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.gs b{display:block;font:700 1.2rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bad{color:var(--bad)}
+.below{font-size:.74rem;font-weight:700;color:var(--bad);border:1px solid var(--bad);border-radius:99px;padding:2px 10px;margin-left:8px;white-space:nowrap}
+.ov{padding:20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.ov b{font:700 3rem/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:linear-gradient(100deg,var(--ink),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+.ov b.bad{background:none;color:var(--bad)}
+.panel{padding:18px;margin-bottom:12px}.panel h3{margin-bottom:4px}.panel>p{margin:0 0 12px;color:var(--mute);font-size:.9rem}
+.sws{display:flex;gap:12px}.sws button{width:48px;height:48px;border-radius:50%;border:3px solid transparent;background:var(--g);padding:0;transition:transform .2s,border-color .2s}
+.sws button[aria-pressed="true"]{border-color:var(--ink);transform:scale(1.1)}
+.sw2{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+.switch{width:56px;height:32px;border-radius:99px;border:1px solid var(--bd);background:var(--glass2);padding:3px;position:relative;transition:background .3s;flex:none}
+.switch i{display:block;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.switch[aria-checked="true"]{background:linear-gradient(120deg,var(--a1),var(--a2))}.switch[aria-checked="true"] i{transform:translateX(24px)}
+.mrow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--bd)}
+.mrow .mn{flex:1;min-width:0}.mrow small{display:block;overflow-wrap:anywhere}
+.mrow .sw{width:44px;height:44px;border-radius:14px;border:1px solid var(--bd);background:var(--sc,var(--mute));padding:0;flex:none}
+ul{list-style:none;margin:0;padding:0}
+.nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;justify-content:space-around;padding:6px;border-radius:30px;background:var(--navbg);max-width:520px;margin:0 auto}
+.nav button{flex:1;background:none;border:0;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;font-weight:700;font-size:.68rem;position:relative;border-radius:18px;transition:color .3s,background .3s,transform .15s}
+.nav button:active{transform:scale(.92)}
+.nav button[aria-current="page"]{color:var(--ink)}
+.nav button[aria-current="page"]::after{content:"";position:absolute;bottom:2px;width:18px;height:3px;border-radius:3px;background:linear-gradient(90deg,var(--a1),var(--a3));box-shadow:0 0 8px var(--a3)}
+.nav .add{flex:0 0 60px;height:60px;min-height:0;margin-top:-30px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 10px 28px rgba(80,90,255,.55);border:3px solid var(--navbg)}
+.nav .add span{display:none}.nav .add svg{width:26px;height:26px}
+.nav .dsk{display:none}
+.nav em{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;border-radius:9px;background:var(--bad);color:#fff;font:700 .68rem/18px system-ui,sans-serif;text-align:center;padding:0 5px}
+.sheet{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,6,20,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity .3s}
+.sheet.open{opacity:1}
+.sheet .sp2{width:100%;max-width:580px;max-height:93dvh;overflow-y:auto;border-radius:30px 30px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px));transform:translateY(60px);transition:transform .45s cubic-bezier(.2,.8,.2,1);background:var(--navbg);overscroll-behavior:contain}
+.sheet.open .sp2{transform:none}
+.sh2{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.full{grid-column:1/-1}
+.pills{display:flex;gap:8px}.pills button{flex:1;min-height:46px;border-radius:14px;border:1px solid var(--bd);background:var(--field);font-weight:700;transition:all .25s}
+.pills button:active{transform:scale(.95)}
+.pills button[data-p="Low"][aria-pressed="true"]{background:rgba(56,232,166,.2);border-color:var(--ok);color:var(--ok)}
+.pills button[data-p="Medium"][aria-pressed="true"]{background:rgba(255,207,92,.2);border-color:var(--warn);color:var(--warn)}
+.pills button[data-p="High"][aria-pressed="true"]{background:rgba(255,122,150,.2);border-color:var(--bad);color:var(--bad)}
+.sr{display:flex;gap:8px}.sr input{flex:1}
+#steplist li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.go{position:relative;overflow:hidden;min-height:54px;font-size:1rem}
+.go .bk{position:absolute;inset:0;margin:auto;width:26px;height:26px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0;stroke-dasharray:24;stroke-dashoffset:24}
+.go.ok .bl{opacity:0}.go.ok .bk{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .4s .1s}
+.go.ok{background:linear-gradient(120deg,var(--ok),var(--a3))}
+.dlg{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(3,6,20,.6);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .25s}
+.dlg .panel{max-width:380px;background:var(--navbg);margin:0;animation:pop .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0}}@keyframes pop{from{opacity:0;transform:scale(.9)}}
+.toast{position:fixed;left:14px;right:14px;bottom:calc(100px + env(safe-area-inset-bottom,0px));max-width:480px;margin:0 auto;z-index:25;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:20px;background:var(--navbg);animation:toastIn .45s cubic-bezier(.2,.8,.2,1)}
+.toast span{flex:1;font-weight:600}
+.toast.ok svg{color:var(--ok)}
+@keyframes toastIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+#raw{margin-top:10px;font-size:.8rem}
+@media (min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}.hero{grid-template-columns:1.25fr 1fr;align-items:center;padding:30px}.pr{grid-template-columns:repeat(4,1fr)}.fg{grid-template-columns:repeat(4,1fr)}.week{grid-template-columns:repeat(4,1fr)}.sheet{align-items:center}.sheet .sp2{border-radius:30px}}
+@media (min-width:900px){.app{padding:20px 24px 40px 262px}.nav{top:20px;bottom:20px;left:20px;right:auto;width:216px;max-width:none;margin:0;flex-direction:column;justify-content:flex-start;gap:6px;padding:16px 12px}
+.nav button{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;font-size:.95rem;padding:0 14px;width:100%;min-height:50px}
+.nav button[aria-current="page"]{background:var(--glass2)}.nav button[aria-current="page"]::after{display:none}
+.nav .add{order:-1;margin:0 0 12px;height:54px;border-radius:18px;flex:none;border:0}.nav .add span{display:inline}.nav .dsk{display:flex}.nav em{right:14px;top:14px}.toast{bottom:24px}}
+@media (max-width:380px){.gs{grid-template-columns:1fr 1fr}.task{padding:14px;gap:10px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition-duration:.01ms!important}
+/* ===== AI Study Assistant ===== */
+.dlg .panel{max-height:90dvh;overflow-y:auto}
+.nav .nd{display:none}
+.aihead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 2px 14px}
+.pill-st{display:inline-flex;align-items:center;gap:8px;padding:7px 13px;border-radius:99px;border:1px solid var(--bd);background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:700;font-size:.78rem;max-width:100%}
+.pill-st i{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.pill-st.ok i{background:var(--ok);box-shadow:0 0 9px var(--ok)}
+.pill-st.warn i{background:var(--warn);box-shadow:0 0 9px var(--warn)}
+.pill-st.bad i{background:var(--bad);box-shadow:0 0 9px var(--bad)}
+.btn.plan{width:100%;min-height:64px;font:700 1.15rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin-bottom:10px;box-shadow:0 10px 34px rgba(124,92,255,.55)}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.modebox{padding:14px;margin-bottom:12px}
+.modebox .seg{margin-bottom:8px}
+.modebox small{display:block;line-height:1.45}
+.modebox .btn{margin-top:10px}
+.aibanner{padding:14px 16px;margin-bottom:12px;border-color:rgba(255,122,150,.55);display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.aibanner .bi{color:var(--bad);flex:none}
+.aibanner .et{flex:1;min-width:200px;font-weight:600;overflow-wrap:anywhere}
+.mprog{padding:14px 16px;margin-bottom:12px}
+.mprog .track{margin:10px 0 6px}
+.chatbox{padding:14px;margin-bottom:12px}
+#chatlog{display:flex;flex-direction:column;gap:12px;max-height:min(56dvh,520px);min-height:240px;overflow-y:auto;padding:2px;overscroll-behavior:contain}
+.mr{display:flex;gap:8px;align-items:flex-end;max-width:94%}
+.mr.u{align-self:flex-end;flex-direction:row-reverse}
+.mr.in{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+.av{width:30px;height:30px;border-radius:11px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,var(--a1),var(--a3));color:#fff;box-shadow:0 4px 14px rgba(80,120,255,.45)}
+.av svg{width:16px;height:16px}
+.bub{padding:10px 14px;border-radius:20px;border:1px solid var(--bd);background:var(--glass2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 var(--shine);min-width:0;overflow-wrap:anywhere}
+.mr.a .bub{border-bottom-left-radius:6px}
+.mr.u .bub{border-bottom-right-radius:6px;background:linear-gradient(120deg,var(--a1),var(--a2));color:#fff;border-color:transparent}
+.bub p,.aout p{margin:0 0 6px}
+.bub p:last-child,.bub ul:last-child,.bub ol:last-child{margin-bottom:0}
+.bub ul,.bub ol,.aout ul,.aout ol{margin:4px 0 8px;padding-left:20px}
+.bub ul,.aout ul{list-style:disc}
+.bub ol,.aout ol{list-style:decimal}
+.bub h4,.aout h4{margin:8px 0 4px;font:600 1rem system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.bub code,.aout code{background:var(--glass);border-radius:6px;padding:1px 6px;font-size:.88em}
+.eline{display:flex;gap:8px;color:var(--bad);font-weight:600;margin-bottom:8px}
+.eline svg{flex:none}
+.typing{display:inline-flex;gap:5px;padding:6px 2px;align-items:center}
+.typing i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--a1),var(--a3));animation:tdot 1.2s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-6px);opacity:1}}
+.sugs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 8px;scrollbar-width:none}
+.sugs::-webkit-scrollbar{display:none}
+.sugs button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--bd);background:linear-gradient(120deg,rgba(124,92,255,.22),rgba(34,211,238,.16));font-weight:600;font-size:.85rem;transition:transform .15s,background .25s}
+.sugs button:active{transform:scale(.95)}
+.composer{display:flex;gap:8px;align-items:flex-end}
+.composer textarea{min-height:50px;max-height:120px;resize:none;border-radius:22px;padding:13px 16px}
+.send{width:50px;height:50px;border-radius:50%;flex:none;border:0;padding:0;display:grid;place-items:center;background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 8px 24px rgba(80,90,255,.45);transition:transform .15s,opacity .25s}
+.send:disabled{opacity:.5}.send:active{transform:scale(.9)}
+.cfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
+.cfoot small{flex:1;min-width:180px}
+.aih{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.aib{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:linear-gradient(120deg,rgba(124,92,255,.2),rgba(34,211,238,.14));font-weight:700;font-size:.8rem;transition:transform .15s}
+.aib:active{transform:scale(.95)}
+.aib svg{width:15px;height:15px}
+.aout{min-height:60px;overflow-wrap:anywhere}
+.aierrbox{border:1px solid var(--bad);border-radius:16px;padding:12px 14px;background:rgba(255,122,150,.1)}
+.aierrbox p{margin:4px 0 10px}
+.aierrbox .btns{margin-top:4px}
+.aicoach{padding:12px 14px;border-radius:16px;border:1px solid var(--bd);background:linear-gradient(120deg,rgba(124,92,255,.16),rgba(34,211,238,.1));margin-bottom:6px}
+.pd{padding:14px 16px;margin-top:10px}
+.pdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.pit{padding:10px 0;border-top:1px solid var(--bd);margin-top:8px}
+.pit.dn b{text-decoration:line-through;opacity:.6}
+.pit1{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.why{font-size:.85rem;color:var(--mute);margin-top:4px}
+.sp.over i{background:var(--bad)}
+.qq{margin-bottom:16px}
+.qo{display:block;width:100%;text-align:left;min-height:46px;padding:10px 14px;border-radius:14px;border:1px solid var(--bd);background:var(--field);margin-top:8px;font-weight:600;transition:background .25s,border-color .25s}
+.qo[aria-pressed="true"]{border-color:var(--a3);background:rgba(34,211,238,.16)}
+.qo.right{border-color:var(--ok);background:rgba(56,232,166,.16)}
+.qo.wrong{border-color:var(--bad);background:rgba(255,122,150,.16)}
+.qex{margin-top:8px;font-size:.88rem;color:var(--mute)}
+.gbar{position:relative;height:10px;border-radius:99px;background:var(--glass2);margin-top:12px;overflow:visible}
+.gbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a3))}
+.gbar.low i{background:linear-gradient(90deg,var(--bad),var(--warn))}
+.gbar u{position:absolute;top:-4px;width:2px;height:18px;background:var(--ink);opacity:.7;text-decoration:none}
+.qnote{padding:12px 14px;border-radius:16px;border:1px solid var(--a3);background:rgba(34,211,238,.1);font-size:.9rem}
+.qchips{display:inline-flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.qchips .chip{min-height:38px}
+@media (min-width:900px){.nav .nl{display:none}.nav .nd{display:inline}}
+</style>
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+<header class="top"><div class="logo"><span class="lg"></span>StudyFlow</div><div class="r"><button class="ib" id="qtheme" aria-label="Switch between dark and light mode"></button><button class="ib" data-go="settings" data-ic="sliders" aria-label="Settings"></button></div></header>
+<main>
+
+<section class="view on" id="v-dash">
+<div class="hero glass">
+<div><p class="dt" id="today"></p><p class="gr" id="greet"></p><h1 class="head">Make Today Count.</h1></div>
+<div class="prog">
+<div class="ringw"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--a1)"/><stop offset=".6" style="stop-color:var(--a2)"/><stop offset="1" style="stop-color:var(--a3)"/></linearGradient></defs><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" id="ring" cx="60" cy="60" r="52" stroke="url(#rg)" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)"/></svg><div class="rc"><div><b id="n-pct" data-suf="%">0%</b><br><small>complete</small></div></div></div>
+<div class="pt"><p id="pmsg"></p><div class="track" role="progressbar" aria-label="Overall completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="pbar"></i></div></div>
+</div>
+</div>
+<div class="stats">
+<div class="stat glass"><span class="ico" data-ic="list"></span><b id="n-total">0</b><small>Total assignments</small></div>
+<div class="stat glass"><span class="ico" data-ic="clock"></span><b id="n-todo">0</b><small>Tasks to do</small></div>
+<div class="stat glass l"><span class="ico" data-ic="alert"></span><b id="n-late">0</b><small>Overdue</small></div>
+<div class="stat glass d"><span class="ico" data-ic="check"></span><b id="n-done">0</b><small>Completed</small></div>
+</div>
+<div class="sh"><h3>This week</h3></div>
+<div class="pc glass"><div class="pr">
+<div><b id="p-week">0</b><small>Completed</small></div><div><b id="p-due">0</b><small>Still due</small></div>
+<div><b id="p-high">0</b><small>High priority open</small></div><div><b id="p-avg">–</b><small>Average grade</small></div></div></div>
+<div class="sh"><h3>Upcoming deadlines</h3><button class="btn sm" data-go="tasks">See all</button></div>
+<div class="list glass" id="upl"></div>
+</section>
+
+<section class="view" id="v-tasks" hidden>
+<div class="sh" style="margin-top:6px"><h2>My Tasks</h2><div class="btns" style="align-items:center;gap:10px"><small id="tcount"></small><button class="btn sm" type="button" data-ax="quick">✦ AI Quick Add</button></div></div>
+<div class="search glass"><span data-ic="search"></span><input id="q" type="search" placeholder="Search title, subject or notes" aria-label="Search tasks"></div>
+<div class="seg" id="stseg" role="group" aria-label="Status"><button type="button" data-st="open">To do</button><button type="button" data-st="late">Overdue</button><button type="button" data-st="done">Done</button><button type="button" data-st="all">All</button></div>
+<div class="chips" id="subs" role="group" aria-label="Filter by subject"></div>
+<div class="fg">
+<select id="ftype" aria-label="Filter by type"></select>
+<select id="fpri" aria-label="Filter by priority"><option value="">Any priority</option><option>High</option><option>Medium</option><option>Low</option></select>
+<select id="fwhen" aria-label="Filter by date"><option value="">Any due date</option><option value="week">Due this week</option></select>
+<select id="sort" aria-label="Sort tasks"><option value="due">Sort: due date</option><option value="priority">Sort: priority</option><option value="added">Sort: newest</option><option value="subject">Sort: subject</option></select>
+</div>
+<div id="tlist"></div>
+</section>
+
+<section class="view" id="v-cal" hidden>
+<div class="sh" style="margin-top:6px"><h2>Calendar</h2></div>
+<div class="seg" role="group" aria-label="Calendar view"><button type="button" data-cm="month">Month</button><button type="button" data-cm="week">Week</button></div>
+<div class="calh"><button class="ib" data-cn="-1" data-ic="left" aria-label="Previous"></button><h3 id="caltitle"></h3><button class="btn sm" data-cn="0">Today</button><button class="ib" data-cn="1" data-ic="right" aria-label="Next"></button></div>
+<div id="calbody"></div>
+<div id="selwrap"><div class="sh"><h3 id="seltitle"></h3></div><div class="list glass" id="sellist"></div></div>
+<div class="sh"><h3>Upcoming</h3></div><div class="list glass" id="upc"></div>
+</section>
+
+<section class="view" id="v-done" hidden>
+<div class="sh" style="margin-top:6px"><h2>Completed</h2><small id="dcount"></small></div>
+<div id="gradebox"></div>
+<div class="sh"><h3>History</h3></div>
+<div id="dlist"></div>
+</section>
+
+<section class="view" id="v-settings" hidden>
+<div class="sh" style="margin-top:6px"><h2>Settings</h2></div>
+<div class="panel glass"><h3>Profile</h3><p>Used in your dashboard greeting.</p><label class="fld">Your name<input id="sname" maxlength="30" placeholder="Optional"></label></div>
+<div class="panel glass"><h3>Appearance</h3><p>Dark is the default. Pick what feels right.</p>
+<div class="seg" id="thseg" role="group" aria-label="Theme"><button type="button" data-th="dark">Dark</button><button type="button" data-th="light">Light</button></div>
+<div class="fld" style="margin:6px 0 14px">Accent<div class="sws" id="acseg" role="group" aria-label="Accent colour"><button type="button" data-ac="aurora" aria-label="Aurora" style="--g:linear-gradient(135deg,#7c5cff,#22d3ee)"></button><button type="button" data-ac="ocean" aria-label="Ocean" style="--g:linear-gradient(135deg,#2f7bff,#2dd4bf)"></button><button type="button" data-ac="orchid" aria-label="Orchid" style="--g:linear-gradient(135deg,#b45cff,#f472d0)"></button></div></div>
+<div class="sw2"><span>Reduce motion<br><small>Turns off floating backgrounds and most animation</small></span><button class="switch" id="calm" role="switch" aria-checked="false" aria-label="Reduce motion"><i></i></button></div></div>
+<div class="panel glass"><h3>Grades</h3><p>Subjects with an average below this are flagged.</p><label class="fld" style="max-width:220px">Passing grade<input id="pass" type="number" min="0" max="100" step="any" inputmode="decimal"><span class="err" id="e-pass"></span></label></div>
+<div class="panel glass" id="subpanel"><h3>Subjects</h3><p>Rename, recolour, add or delete. Tap a colour square to change it.</p>
+<ul id="mlist"></ul>
+<div class="sr" style="margin-top:12px"><input id="newsub" maxlength="40" placeholder="New subject name" aria-label="New subject name"><button class="btn" type="button" id="addsub">Add</button></div>
+<p class="err" id="e-sub"></p>
+<div class="btns" style="margin-top:10px"><button class="btn" type="button" id="resetsub">Reset to default subjects</button></div></div>
+<div class="panel glass" id="aipanel"><h3>AI Study Assistant</h3><p>Choose where the AI runs.</p>
+<div class="sw2"><span>Run offline<br><small>Use a model on this device (WebLLM) instead of online Puter.js</small></span><button class="switch" id="runoff" type="button" role="switch" aria-checked="false" aria-label="Run offline"><i></i></button></div>
+<p style="margin:10px 0 0;font-size:.85rem"><b>Heads up:</b> offline AI needs a WebGPU-compatible browser and device, enough free memory, and a first-time model download that can be large (about 1 GB or more). Not every phone supports it. StudyFlow never switches AI providers on its own.</p>
+<small id="gpuline" style="display:block;margin-top:6px"></small></div>
+<div class="panel glass"><h3>Your data</h3><p>Saved in this browser. Export to move your tasks to another device, then import there.</p>
+<div class="btns"><button class="btn" type="button" id="export">Export tasks</button><button class="btn" type="button" id="import">Import tasks</button><input type="file" id="imp" accept="application/json,.json" hidden></div>
+<p id="dmsg" role="status" style="margin-top:10px"></p><textarea id="raw" hidden readonly aria-label="Exported data"></textarea><p class="ahint" style="margin-top:10px">JSON export contains tasks only. To move attachment files too, use Full Backup below.</p></div>
+<div class="panel glass" id="bkpanel"><h3>Full backup</h3><p>One .zip with your tasks, subjects and every attachment file. Works offline.</p>
+<div class="btns"><button class="btn" type="button" id="bkp">Full Backup (.zip)</button><button class="btn" type="button" id="rst">Restore from Backup</button><input type="file" id="rstf" accept=".zip,application/zip,application/x-zip-compressed" hidden aria-label="Choose a StudyFlow backup zip"></div>
+<div class="prog2" id="bprog" role="progressbar" aria-label="Backup progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden style="margin-top:12px"><i id="bprogi"></i></div>
+<p class="msg" id="bmsg" role="status"></p></div>
+<div class="panel glass" id="stpanel"><h3>Storage</h3><p>Attachment files are stored on this device only, inside your browser.</p>
+<div class="kv"><span id="stuse">Checking storage…</span><div class="bar" id="stbar" hidden><i id="stbari"></i></div><span id="stpers"></span></div>
+<div class="btns"><button class="btn" type="button" id="stpbtn">Protect my data</button></div></div>
+<div class="panel glass" id="apppanel"><h3>App</h3><p id="offtxt"></p>
+<div id="instwrap" hidden><button class="btn pri" type="button" id="instbtn">Install App</button></div>
+<p class="iosHint" id="iosinst" hidden>To install on iPhone or iPad: tap the <b>Share</b> button in Safari, then choose <b>Add to Home Screen</b>.</p>
+<p class="msg" id="instmsg" role="status"></p></div>
+
+</section>
+<section class="view" id="v-ai" hidden>
+<div class="aihead"><h2>AI Study Assistant</h2><span class="pill-st" id="aistat" role="status"><i></i><span id="aistxt"></span></span></div>
+<div class="aibanner glass" id="aibanner" role="alert" hidden><span class="bi" data-ic="alert"></span><div class="et" id="aibt"></div><div class="btns"><button class="btn sm" type="button" id="aibr" hidden>Retry</button><button class="btn sm" type="button" id="aibo" hidden>Switch to online mode</button><button class="btn sm" type="button" id="aibx">Dismiss</button></div></div>
+<div class="modebox glass"><div class="seg" id="modeseg" role="group" aria-label="AI mode"><button type="button" data-ax="mode" data-mode="online">Online · Puter.js</button><button type="button" data-ax="mode" data-mode="offline">Run offline · WebLLM</button></div><small id="modeinfo"></small>
+<div id="mprog" class="mprog" hidden><small id="mptxt"></small><div class="track" role="progressbar" aria-label="Model download progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="mpbar"></i></div></div>
+<div class="btns"><button class="btn sm" type="button" id="loadmodel" hidden>Download and load model</button></div></div>
+<button class="btn pri plan" type="button" data-ax="plan">✦ Plan My Week</button>
+<button class="btn" type="button" id="upload-to-tasks">⇧ Upload to Tasks</button>
+<div class="acts2"><button class="btn" type="button" data-ax="quick">✦ AI Quick Add</button><button class="btn" type="button" data-ax="grade">Grade Advisor</button></div>
+<div id="planbox"></div>
+<div class="sh" style="margin-top:6px"><h3>Chat with your tutor</h3></div>
+<div class="chatbox glass"><div id="chatlog" role="log" aria-live="polite" aria-label="Chat messages"></div><div class="sugs" id="sugs" aria-label="Suggested questions"></div>
+<form class="composer" id="cform" novalidate><textarea id="cin" rows="1" maxlength="600" placeholder="Ask about your tasks, grades or subjects" aria-label="Message your AI tutor"></textarea><button class="send" id="csend" type="submit" aria-label="Send"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
+<div class="cfoot"><small>AI can make mistakes. Always verify important academic information.</small><button class="btn sm" type="button" data-ax="clear">Clear Chat</button></div></div>
+</section>
+
+</main>
+</div>
+
+<nav class="nav glass" id="nav" aria-label="Main">
+<button data-go="dash" aria-current="page"><svg class="i" viewBox="0 0 24 24"></svg><span>Home</span></button>
+<button data-go="tasks"><svg class="i" viewBox="0 0 24 24"></svg><span>Tasks</span><em id="bdg" hidden></em></button>
+<button class="add" data-add aria-label="New task"><svg class="i" viewBox="0 0 24 24"></svg><span>New task</span></button>
+<button data-go="cal"><svg class="i" viewBox="0 0 24 24"></svg><span>Calendar</span></button>
+<button data-go="ai" aria-label="AI Study Assistant"><svg class="i" viewBox="0 0 24 24"></svg><span class="nl">Assistant</span><span class="nd">AI Study Assistant</span></button>
+<button data-go="done"><svg class="i" viewBox="0 0 24 24"></svg><span>Done</span></button>
+<button data-go="settings" class="dsk"><svg class="i" viewBox="0 0 24 24"></svg><span>Settings</span></button>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div class="sp2 glass" role="dialog" aria-modal="true" aria-labelledby="ftitle">
+<div class="sh2"><h2 id="ftitle">New task</h2><button class="ib" type="button" id="sx" data-ic="x" aria-label="Close"></button></div>
+<form id="f" novalidate>
+<label class="fld full">Task title<input id="title" maxlength="120" placeholder="e.g. PC assembly lab report"><span class="err" id="e-title"></span></label>
+<label class="fld">Subject<select id="subject"></select></label>
+<label class="fld">Type<select id="type"></select></label>
+<label class="fld full">Due date<input id="due" type="date"><span class="err" id="e-due"></span></label>
+<div class="fld full">Priority<div class="pills" id="priseg" role="group" aria-label="Priority"><button type="button" data-p="Low">Low</button><button type="button" data-p="Medium">Medium</button><button type="button" data-p="High">High</button></div></div>
+<label class="fld">Score (optional)<input id="score" inputmode="decimal" placeholder="e.g. 18"></label>
+<label class="fld">Out of<input id="max" inputmode="decimal" placeholder="100"></label>
+<span class="err full" id="e-score"></span>
+<label class="fld full">Repeat<select id="repeat"><option value="none">Does not repeat</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select></label>
+<label class="fld full">Estimated study time in minutes (optional)<input id="est" inputmode="numeric" placeholder="e.g. 45"><span class="err" id="e-est"></span></label>
+<label class="fld full" id="grpwrap" hidden>Group members<input id="group" maxlength="120" placeholder="Names, separated by commas"></label>
+<div class="fld full"><label for="step">Steps (optional)</label><div class="sr"><input id="step" maxlength="80" placeholder="e.g. Research, draft, proofread"><button class="btn" type="button" id="addstep">Add</button></div><ul id="steplist"></ul></div>
+<label class="fld full">Notes<textarea id="notes" maxlength="500" placeholder="Requirements, materials, reminders"></textarea></label>
+<div class="fld full abox" id="abox" role="group" aria-labelledby="albl"><span id="albl">Attachments</span>
+<div class="abtns"><button type="button" class="btn" id="a-files">Add Files</button><button type="button" class="btn" id="a-photo">Take Photo</button><button type="button" class="btn" id="a-video">Record Video</button></div>
+<input type="file" id="in-files" multiple hidden aria-label="Choose files to attach"><input type="file" id="in-photo" accept="image/*" capture="environment" hidden aria-label="Take a photo"><input type="file" id="in-video" accept="video/*" capture="environment" hidden aria-label="Record a video">
+<p class="ahint hint-drop">You can also drag and drop files onto this window.</p>
+<div class="alist" id="alist" aria-live="polite"></div>
+<div id="aprog" hidden><div class="prog2" role="progressbar" aria-label="Saving attachments" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="aprogi"></i></div><span class="ahint" id="aprogt" role="status"></span></div>
+<p class="err" id="e-att" role="alert"></p></div>
+<div class="full btns"><button class="btn pri go" type="submit" id="save" style="flex:1"><span class="bl" id="savel">Add task</span><svg class="bk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button><button class="btn" type="button" id="cancel">Cancel</button></div>
+</form></div></div>
+<div class="dlg" id="dlg" hidden><div class="panel glass" role="alertdialog" aria-modal="true" aria-labelledby="dtext"><h3 id="dtext" style="margin-bottom:14px"></h3><div class="btns"><button type="button" class="btn pri" id="dyes">Delete</button><button type="button" class="btn" id="dno">Keep it</button></div></div></div>
+<div class="sheet" id="aisheet" hidden><div class="sp2 glass" role="dialog" aria-modal="true" aria-labelledby="aititle"><div class="sh2"><h2 id="aititle"></h2><button class="ib" type="button" id="aisx" data-ic="x" aria-label="Close"></button></div><div id="aibody"></div></div></div>
+<div class="toast glass" id="toast" role="status" hidden></div>
+<div class="toast glass utoast" id="utoast" role="status" hidden><span>Update available</span><button type="button" class="btn sm pri" id="ureload">Reload</button></div>
+<div class="offl" id="offl" role="status" hidden>Offline</div>
+
+<script src="lib/jszip.min.js"></script>
+<script src="sf-storage.js"></script>
+<script src="sf-viewer.js"></script>
+<script src="app.js"></script>
+<script src="upload-tasks.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>
