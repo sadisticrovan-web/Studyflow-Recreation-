@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StudyFlow - Puter call-shape test</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;margin:0;padding:14px;background:#0e1538;color:#f3f5ff}
+h1{font-size:1.2rem;margin:0 0 6px}
+p,small{color:#c4cbef}
+label{display:block;margin:10px 0 4px;font-weight:700;font-size:.85rem}
+input,select{width:100%;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid #475;background:#1a2250;color:#fff;font:inherit}
+button{min-height:44px;padding:0 14px;margin:6px 6px 0 0;border-radius:999px;border:1px solid #6a7ad8;background:#2b3a8f;color:#fff;font:inherit;font-weight:700}
+button.pri{background:#7c5cff}
+.notice{border:1px solid #ffcf5c;border-radius:12px;padding:10px 12px;margin:10px 0;color:#ffe9a8}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.85rem}
+td,th{border-bottom:1px solid #334;padding:6px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.PASS{color:#38e8a6}.FAIL,.ERROR{color:#ff7a96}.SKIP{color:#ffcf5c}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#070b1f;border-radius:12px;padding:10px;font-size:.75rem;max-height:60vh;overflow:auto}
+canvas{max-width:100%;border-radius:12px;background:#fff}
+</style>
+</head>
+<body>
+<h1>StudyFlow: Puter call-shape test</h1>
+<p>Checks which call shape works with images, streaming and tools, for the model you choose. Host this page over https (or http://localhost), or open it from any static host.</p>
+<div class="notice"><b>Consent notice:</b> this page sends a small generated test image (not your files) to Puter's AI service, and test C writes it to your Puter storage and then deletes it. Puter may ask you to sign in. Nothing from StudyFlow is read or sent.</div>
+
+<canvas id="cv" width="600" height="300" aria-label="Test image containing the number 7491"></canvas>
+
+<label for="model">Model id (use "List models", then paste one)</label>
+<input id="model" placeholder="exact model id, required" autocomplete="off">
+<label for="flt">Filter for model list (optional, e.g. a name fragment)</label>
+<input id="flt" placeholder="optional" autocomplete="off">
+<button id="b-list" type="button">List models</button>
+<button id="b-all" class="pri" type="button">Run all tests</button>
+<button id="b-copy" type="button">Copy results</button>
+<table id="sum"><thead><tr><th>Test</th><th>Result</th><th>Detail</th></tr></thead><tbody></tbody></table>
+<h2 style="font-size:1rem">Raw log</h2>
+<pre id="log"></pre>
+
+<script src="https://js.puter.com/v2/"></script>
+<script>
+"use strict";
+var $=function(i){return document.getElementById(i)};
+var EXPECT="7491",Q="Read the number written in this image. Answer with the number and one short sentence describing the shapes.";
+var results=[],img=null;
+
+function log(s){var l=$("log");l.textContent+=s+"\n";l.scrollTop=l.scrollHeight}
+function clip(s,n){s=String(s);return s.length>n?s.slice(0,n)+"…":s}
+function rec(name,status,detail){results.push({name:name,status:status,detail:detail});
+ var tr=document.createElement("tr");[name,status,detail].forEach(function(v,i){var td=document.createElement("td");td.textContent=v;if(i===1)td.className=status;tr.appendChild(td)});
+ $("sum").tBodies[0].appendChild(tr);log("== "+name+": "+status+" - "+detail)}
+
+function drawImage(){
+ var c=$("cv"),x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,600,300);
+ x.fillStyle="#111";x.font="bold 110px sans-serif";x.fillText(EXPECT,40,150);
+ x.fillStyle="#d32f2f";x.fillRect(40,190,120,80);
+ x.fillStyle="#1565c0";x.beginPath();x.arc(300,230,45,0,Math.PI*2);x.fill();
+ x.fillStyle="#2e7d32";x.beginPath();x.moveTo(420,270);x.lineTo(480,190);x.lineTo(540,270);x.closePath();x.fill()}
+function makeImage(){
+ drawImage();
+ return new Promise(function(res,rej){$("cv").toBlob(function(b){
+  if(!b)return rej(new Error("canvas toBlob failed"));
+  var fr=new FileReader();fr.onload=function(){img={blob:b,dataUrl:fr.result,file:new File([b],"sf-test.png",{type:"image/png"})};res(img)};fr.onerror=function(){rej(new Error("read failed"))};fr.readAsDataURL(b)},"image/png")})}
+
+function modelId(){var m=$("model").value.trim();if(!m)throw new Error("Enter a model id first (use List models).");return m}
+
+/* Consume a response. Logs the first parts raw so the real shape is visible. */
+async function consume(resp){
+ var out={text:"",tools:[],parts:0,streamed:false};
+ if(resp&&typeof resp[Symbol.asyncIterator]==="function"){
+  out.streamed=true;
+  for await(var part of resp){
+   out.parts++;if(out.parts<=30)log("part "+out.parts+": "+clip(JSON.stringify(part),400));
+   if(part==null)continue;
+   if(typeof part==="string"){out.text+=part;continue}
+   if(typeof part.text==="string")out.text+=part.text;
+   if(part.type==="tool_use")out.tools.push({id:part.id,name:part.name,input:part.input});
+   else if(Array.isArray(part.tool_calls))part.tool_calls.forEach(function(t){var f=t.function||{};var a=f.arguments;try{if(typeof a==="string")a=JSON.parse(a)}catch(e){}out.tools.push({id:t.id,name:f.name||t.name,input:a})})}
+ }else{
+  log("NOT STREAMED. Raw: "+clip(JSON.stringify(resp),600));
+  var c=resp&&resp.message&&resp.message.content;
+  out.text=typeof c==="string"?c:Array.isArray(c)?c.map(function(x){return x&&x.text||""}).join(""):(typeof resp==="string"?resp:"");
+  var tc=resp&&resp.message&&resp.message.tool_calls;
+  if(Array.isArray(tc))tc.forEach(function(t){var f=t.function||{},a=f.arguments;try{if(typeof a==="string")a=JSON.parse(a)}catch(e){}out.tools.push({id:t.id,name:f.name,input:a})})}
+ return out}
+
+async function test(name,fn){
+ log("\n##### "+name);
+ try{var r=await fn();rec(name,r.ok?"PASS":"FAIL",r.detail)}
+ catch(e){rec(name,"ERROR",clip((e&&(e.message||(e.error&&e.error.message)||JSON.stringify(e)))||String(e),300))}}
+
+var NOTE_TOOL={type:"function",function:{name:"note_number",description:"Record the number you read from the image.",parameters:{type:"object",properties:{number:{type:"string"}},required:["number"]}}};
+var SEARCH_TOOL={type:"function",function:{name:"search_images",description:"Search the web for images to show the student.",parameters:{type:"object",properties:{query:{type:"string"},count:{type:"integer"}},required:["query"]}}};
+
+function judgeText(o){var ok=o.text.indexOf(EXPECT)>=0;return{ok:ok,detail:(o.streamed?"streamed, "+o.parts+" parts. ":"NOT streamed. ")+(ok?"Model read "+EXPECT+". ":"Number "+EXPECT+" not found. ")+"Reply: "+clip(o.text,120)}}
+
+/* A: messages form with an image_url content part (data URL) */
+async function tA(){
+ var m=modelId(),msgs=[{role:"user",content:[{type:"text",text:Q},{type:"image_url",image_url:{url:img.dataUrl}}]}];
+ return judgeText(await consume(await puter.ai.chat(msgs,false,{model:m,stream:true})))}
+/* B1/B2: media argument (data URL, then File) */
+async function tB1(){var m=modelId();return judgeText(await consume(await puter.ai.chat(Q,img.dataUrl,false,{model:m,stream:true})))}
+async function tB2(){var m=modelId();return judgeText(await consume(await puter.ai.chat(Q,img.file,false,{model:m,stream:true})))}
+/* C: write to Puter storage, reference with a puter_path file part, always delete */
+async function tC(){
+ var m=modelId(),name="sf-test-"+Date.now()+".png",item=null,del="not attempted";
+ try{
+  item=await puter.fs.write(name,img.blob);
+  var path=item&&(item.path||item.puter_path);if(!path)throw new Error("fs.write returned no path: "+clip(JSON.stringify(item),200));
+  log("written: "+path);
+  var msgs=[{role:"user",content:[{type:"text",text:Q},{type:"file",puter_path:path}]}];
+  var r=judgeText(await consume(await puter.ai.chat(msgs,false,{model:m,stream:true})));
+  return r
+ }finally{
+  if(item){try{await puter.fs.delete(item.path||item.puter_path);del="deleted"}catch(e){del="DELETE FAILED: "+(e&&e.message||e)}}
+  log("cleanup: "+del)}}
+/* D: tools + streaming, no image, then full round trip */
+async function tD(){
+ var m=modelId(),msgs=[{role:"user",content:"Show me types of volcanoes. Use the search_images tool."}];
+ var o=await consume(await puter.ai.chat(msgs,false,{model:m,stream:true,tools:[SEARCH_TOOL]}));
+ if(!o.tools.length)return{ok:false,detail:"No tool call detected. Text: "+clip(o.text,100)+" (model may not support tools: use the app-side search trigger)"};
+ var t=o.tools[0];log("tool call: "+JSON.stringify(t));
+ var args=typeof t.input==="string"?t.input:JSON.stringify(t.input||{});
+ /* FIXTURE result, not a real search */
+ var fixture={results:[{title:"Shield volcano (test fixture)",source:"example"},{title:"Stratovolcano (test fixture)",source:"example"}]};
+ var msgs2=msgs.concat([
+  {role:"assistant",content:"",tool_calls:[{id:t.id,type:"function",function:{name:t.name,arguments:args}}]},
+  {role:"tool",tool_call_id:t.id,content:JSON.stringify(fixture)}]);
+ var o2=await consume(await puter.ai.chat(msgs2,false,{model:m,stream:true,tools:[SEARCH_TOOL]}));
+ var ok=/shield|strato/i.test(o2.text);
+ return{ok:ok,detail:"tool "+t.name+"("+clip(args,60)+") then follow-up "+(ok?"used the fixture. ":"did NOT use the fixture. ")+"Reply: "+clip(o2.text,100)}}
+/* E: tools + image in the same turn (uses message-form image if A passed, else media argument) */
+async function tE(){
+ var m=modelId(),usedA=results.some(function(r){return r.name.indexOf("A.")===0&&r.status==="PASS"}),prompt="Read the number in this image and call note_number with it.",o;
+ if(usedA)o=await consume(await puter.ai.chat([{role:"user",content:[{type:"text",text:prompt},{type:"image_url",image_url:{url:img.dataUrl}}]}],false,{model:m,stream:true,tools:[NOTE_TOOL]}));
+ else o=await consume(await puter.ai.chat(prompt,img.dataUrl,false,{model:m,stream:true,tools:[NOTE_TOOL]}));
+ var hit=o.tools.filter(function(t){return JSON.stringify(t.input||"").indexOf(EXPECT)>=0})[0];
+ return{ok:!!hit,detail:"image shape: "+(usedA?"messages image_url":"media argument")+". "+(hit?"Tool called with the correct number.":"No correct tool call. Tools seen: "+clip(JSON.stringify(o.tools),120)+" Text: "+clip(o.text,80))}}
+
+$("b-list").onclick=async function(){
+ try{
+  log("\n##### listModels");var l=await puter.ai.listModels(),f=$("flt").value.trim().toLowerCase();
+  var rows=(l||[]).filter(function(x){return !f||JSON.stringify(x).toLowerCase().indexOf(f)>=0});
+  log(rows.length+" of "+(l||[]).length+" entries. First 3 raw entries (to see the real fields):");
+  rows.slice(0,3).forEach(function(x){log(clip(JSON.stringify(x),500))});
+  log("IDs: "+rows.map(function(x){return typeof x==="string"?x:(x.id||x.model||x.name)}).join(", "))
+ }catch(e){log("listModels failed: "+(e&&e.message||JSON.stringify(e)))}};
+$("b-all").onclick=async function(){
+ var b=this;b.disabled=true;results=[];$("sum").tBodies[0].innerHTML="";$("log").textContent="";
+ try{await makeImage();log("model: "+$("model").value.trim()+"   puter.ai available: "+!!(window.puter&&puter.ai));
+  await test("A. messages form, image_url part",tA);
+  await test("B1. media argument (data URL)",tB1);
+  await test("B2. media argument (File)",tB2);
+  await test("C. puter.fs.write + puter_path (cleaned up)",tC);
+  await test("D. tools + streaming round trip (text only)",tD);
+  await test("E. tools + image in one turn",tE);
+ }catch(e){rec("setup","ERROR",String(e&&e.message||e))}
+ b.disabled=false;log("\nDONE. Press Copy results and paste everything back.")};
+$("b-copy").onclick=function(){
+ var t="MODEL: "+$("model").value.trim()+"\nRESULTS:\n"+results.map(function(r){return r.name+" | "+r.status+" | "+r.detail}).join("\n")+"\n\nRAW LOG:\n"+$("log").textContent;
+ (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){this.textContent="Copied"}.bind(this),function(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy")}catch(e){}ta.remove()})};
+drawImage();
+</script>
+</body>
+</html>
